@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Auto-fix Root Paths, Imports & Vite Config
+      - name: Auto-fix Root Paths, Case-Sensitive Imports & Vite Config
         run: |
           # অপ্রয়োজনীয় src/main.tsx কনফ্লিক্ট থাকলে সরিয়ে রুটের main.tsx ব্যবহার নিশ্চিত করা
           if [ -f "main.tsx" ] && [ -f "src/main.tsx" ]; then
@@ -42,13 +42,73 @@ jobs:
             sed -i 's|src="./src/main.tsx"|src="./main.tsx"|g' index.html
           fi
 
-          # রুটে থাকা ফাইলগুলোর জন্য ./components/ বা ./src/ পাথগুলো রুটের ./ পাথে ঠিক করা
-          for file in *.ts *.tsx; do
-            if [ -f "$file" ]; then
-              sed -i 's|\./components/|\./|g' "$file"
-              sed -i 's|\./src/|\./|g' "$file"
-            fi
-          done
+          # রুটে থাকা সব ফাইল ও সঠিক কেস (case-sensitive) অনুযায়ী ইমপোর্ট পাথ ঠিক করা
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            const rootDir = process.cwd();
+            const allEntries = fs.readdirSync(rootDir, { withFileTypes: true });
+            const rootFiles = allEntries
+              .filter((e) => e.isFile())
+              .map((e) => e.name);
+
+            const exts = [".tsx", ".ts", ".jsx", ".js", ".json", ".css"];
+            const codeFiles = rootFiles.filter((f) =>
+              [".ts", ".tsx", ".js", ".jsx"].some((ext) => f.endsWith(ext))
+            );
+
+            function resolveRootMatch(rawSpecifier) {
+              if (!rawSpecifier.startsWith(".") || rawSpecifier.startsWith("./node_modules")) {
+                return null;
+              }
+              const clean = rawSpecifier.replace(/^(\.\.\/)+|^\.\//, "");
+              const baseName = path.basename(clean);
+              const baseNoExt = baseName.replace(/\.(tsx|ts|jsx|js|json|css)$/i, "");
+
+              for (const file of rootFiles) {
+                const fileNoExt = file.replace(/\.(tsx|ts|jsx|js|json|css)$/i, "");
+                if (file === baseName || fileNoExt === baseNoExt) {
+                  return "./" + fileNoExt;
+                }
+              }
+
+              for (const file of rootFiles) {
+                const fileNoExt = file.replace(/\.(tsx|ts|jsx|js|json|css)$/i, "");
+                if (
+                  file.toLowerCase() === baseName.toLowerCase() ||
+                  fileNoExt.toLowerCase() === baseNoExt.toLowerCase()
+                ) {
+                  return "./" + fileNoExt;
+                }
+              }
+
+              return null;
+            }
+
+            for (const file of codeFiles) {
+              const fullPath = path.join(rootDir, file);
+              let content = fs.readFileSync(fullPath, "utf8");
+
+              content = content.replace(
+                /((?:import|export)\s+(?:[^"'\'']+?\s+from\s+)?|import\s*\(\s*)([""'\''])(\.\.?\/[^""'\'']+)([""'\''])/g,
+                (match, prefix, quote, spec, endQuote) => {
+                  const fixed = resolveRootMatch(spec);
+                  if (fixed && fixed !== spec) {
+                    return `${prefix}${quote}${fixed}${endQuote}`;
+                  }
+                  return match;
+                }
+              );
+
+              content = content.replace(
+                /(\.\.?\/(?:components|tabs|src|hooks|utils|data|services|types|pages|lib|assets|styles|contexts)\/)/gi,
+                "./"
+              );
+
+              fs.writeFileSync(fullPath, content, "utf8");
+            }
+          '
 
           # vite.config.ts না থাকলে বা পাথ ঠিক রাখতে নিরাপদ কনফিগ নিশ্চিত করা
           if [ ! -f "vite.config.ts" ] && [ ! -f "vite.config.js" ]; then
