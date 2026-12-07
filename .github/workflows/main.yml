@@ -29,138 +29,182 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Auto-fix Root Paths, Case-Sensitive Imports & Vite Config
+      - name: Auto-fix Root Paths, CSS Imports & Configs
         run: |
-          # অপ্রয়োজনীয় src/main.tsx কনফ্লিক্ট থাকলে সরিয়ে রুটের main.tsx ব্যবহার নিশ্চিত করা
-          if [ -f "main.tsx" ] && [ -f "src/main.tsx" ]; then
-            rm -f src/main.tsx
-          fi
+          node << 'EOF'
+          const fs = require("fs");
+          const path = require("path");
 
-          # index.html-এ /src/main.tsx থাকলে সেটি রুটের ./main.tsx করে দেওয়া
-          if [ -f "main.tsx" ] && [ -f "index.html" ]; then
-            sed -i 's|src="/src/main.tsx"|src="./main.tsx"|g' index.html
-            sed -i 's|src="./src/main.tsx"|src="./main.tsx"|g' index.html
-          fi
+          const rootDir = process.cwd();
+          const rootFiles = fs
+            .readdirSync(rootDir, { withFileTypes: true })
+            .filter((e) => e.isFile())
+            .map((e) => e.name);
 
-          # রুটে থাকা সব ফাইল ও সঠিক কেস (case-sensitive) অনুযায়ী ইমপোর্ট পাথ ঠিক করা
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
+          const rootMain = path.join(rootDir, "main.tsx");
+          const srcMain = path.join(rootDir, "src", "main.tsx");
+          if (fs.existsSync(rootMain) && fs.existsSync(srcMain)) {
+            fs.unlinkSync(srcMain);
+          }
 
-            const rootDir = process.cwd();
-            const allEntries = fs.readdirSync(rootDir, { withFileTypes: true });
-            const rootFiles = allEntries
-              .filter((e) => e.isFile())
-              .map((e) => e.name);
+          const indexHtmlPath = path.join(rootDir, "index.html");
+          if (fs.existsSync(rootMain) && fs.existsSync(indexHtmlPath)) {
+            let html = fs.readFileSync(indexHtmlPath, "utf8");
+            html = html.replace(/src=["']\.?\/?src\/main\.tsx["']/gi, 'src="./main.tsx"');
+            fs.writeFileSync(indexHtmlPath, html, "utf8");
+          }
 
-            const exts = [".tsx", ".ts", ".jsx", ".js", ".json", ".css"];
-            const codeFiles = rootFiles.filter((f) =>
-              [".ts", ".tsx", ".js", ".jsx"].some((ext) => f.endsWith(ext))
-            );
+          const codeExts = [".ts", ".tsx", ".js", ".jsx"];
+          const codeFiles = rootFiles.filter((f) => codeExts.some((ext) => f.endsWith(ext)));
+          const knownExts = /\.(tsx|ts|jsx|js|json|css)$/i;
 
-            function resolveRootMatch(rawSpecifier) {
-              if (!rawSpecifier.startsWith(".") || rawSpecifier.startsWith("./node_modules")) {
-                return null;
-              }
-              const clean = rawSpecifier.replace(/^(\.\.\/)+|^\.\//, "");
-              const baseName = path.basename(clean);
-              const baseNoExt = baseName.replace(/\.(tsx|ts|jsx|js|json|css)$/i, "");
-
-              for (const file of rootFiles) {
-                const fileNoExt = file.replace(/\.(tsx|ts|jsx|js|json|css)$/i, "");
-                if (file === baseName || fileNoExt === baseNoExt) {
-                  return "./" + fileNoExt;
-                }
-              }
-
-              for (const file of rootFiles) {
-                const fileNoExt = file.replace(/\.(tsx|ts|jsx|js|json|css)$/i, "");
-                if (
-                  file.toLowerCase() === baseName.toLowerCase() ||
-                  fileNoExt.toLowerCase() === baseNoExt.toLowerCase()
-                ) {
-                  return "./" + fileNoExt;
-                }
-              }
-
+          function resolveRootMatch(rawSpecifier) {
+            if (!rawSpecifier.startsWith(".") || rawSpecifier.startsWith("./node_modules")) {
               return null;
             }
 
-            for (const file of codeFiles) {
-              const fullPath = path.join(rootDir, file);
-              let content = fs.readFileSync(fullPath, "utf8");
-
-              content = content.replace(
-                /((?:import|export)\s+(?:[^"'\'']+?\s+from\s+)?|import\s*\(\s*)([""'\''])(\.\.?\/[^""'\'']+)([""'\''])/g,
-                (match, prefix, quote, spec, endQuote) => {
-                  const fixed = resolveRootMatch(spec);
-                  if (fixed && fixed !== spec) {
-                    return `${prefix}${quote}${fixed}${endQuote}`;
-                  }
-                  return match;
-                }
-              );
-
-              content = content.replace(
-                /(\.\.?\/(?:components|tabs|src|hooks|utils|data|services|types|pages|lib|assets|styles|contexts)\/)/gi,
-                "./"
-              );
-
-              fs.writeFileSync(fullPath, content, "utf8");
+            if (/^\.?\/index(\.css)?$/i.test(rawSpecifier) && rootFiles.includes("index.css")) {
+              return "./index.css";
             }
-          '
 
-          # vite.config.ts না থাকলে বা পাথ ঠিক রাখতে নিরাপদ কনফিগ নিশ্চিত করা
-          if [ ! -f "vite.config.ts" ] && [ ! -f "vite.config.js" ]; then
-            cat << 'EOF' > vite.config.ts
-          import { defineConfig } from "vite";
-          import react from "@vitejs/plugin-react";
+            const clean = rawSpecifier.replace(/^(\.\.\/)+|^\.\//, "");
+            const baseName = path.basename(clean);
+            const baseNoExt = baseName.replace(knownExts, "");
+            const hasExplicitExt = knownExts.test(baseName);
 
-          export default defineConfig({
-            plugins: [react()],
-            base: "./",
-            build: { outDir: "dist", emptyOutDir: true }
-          });
+            for (const file of rootFiles) {
+              const fileNoExt = file.replace(knownExts, "");
+              if (file === baseName) {
+                return "./" + file;
+              }
+              if (!hasExplicitExt && fileNoExt === baseNoExt) {
+                return "./" + fileNoExt;
+              }
+            }
+
+            for (const file of rootFiles) {
+              const fileNoExt = file.replace(knownExts, "");
+              if (file.toLowerCase() === baseName.toLowerCase()) {
+                return "./" + file;
+              }
+              if (!hasExplicitExt && fileNoExt.toLowerCase() === baseNoExt.toLowerCase()) {
+                return "./" + fileNoExt;
+              }
+            }
+
+            return null;
+          }
+
+          for (const file of codeFiles) {
+            const fullPath = path.join(rootDir, file);
+            let content = fs.readFileSync(fullPath, "utf8");
+
+            content = content.replace(
+              /((?:import|export)\s+(?:[^"']+?\s+from\s+)?|import\s*\(\s*)([""'])(\.\.?\/[^"']+)([""'])/g,
+              (match, prefix, quote, spec, endQuote) => {
+                const fixed = resolveRootMatch(spec);
+                if (fixed && fixed !== spec) {
+                  return `${prefix}${quote}${fixed}${endQuote}`;
+                }
+                return match;
+              }
+            );
+
+            fs.writeFileSync(fullPath, content, "utf8");
+          }
+
+          const viteConfigPath = path.join(rootDir, "vite.config.ts");
+          if (fs.existsSync(viteConfigPath)) {
+            let viteCfg = fs.readFileSync(viteConfigPath, "utf8");
+            const hasDirnameDecl = /\b(const|let|var)\s+__dirname\b/.test(viteCfg);
+            if (viteCfg.includes("__dirname") && !hasDirnameDecl) {
+              const helper =
+                'import { fileURLToPath as __mlcFileURLToPath } from "url";\n' +
+                'import { dirname as __mlcPathDirname } from "path";\n' +
+                "const __dirname = __mlcPathDirname(__mlcFileURLToPath(import.meta.url));\n";
+              viteCfg = helper + viteCfg;
+              fs.writeFileSync(viteConfigPath, viteCfg, "utf8");
+            }
+          } else if (!fs.existsSync(path.join(rootDir, "vite.config.js"))) {
+            const fallbackVite = [
+              'import { defineConfig } from "vite";',
+              'import react from "@vitejs/plugin-react";',
+              "",
+              "export default defineConfig({",
+              "  plugins: [react()],",
+              '  base: "./",',
+              '  build: { outDir: "dist", emptyOutDir: true }',
+              "});",
+              ""
+            ].join("\n");
+            fs.writeFileSync(viteConfigPath, fallbackVite, "utf8");
+          }
           EOF
-          fi
 
       - name: Install dependencies and build web app
         run: |
           npm install --legacy-peer-deps
-          npm run build
+          npm run build || npx vite build
 
       - name: Setup Capacitor and build Android APK
         run: |
-          # বিল্ড ফোল্ডার (dist বা build) স্বয়ংক্রিয়ভাবে শনাক্ত করা
           WEB_DIR="dist"
           if [ -d "build" ] && [ ! -d "dist" ]; then
             WEB_DIR="build"
           fi
 
-          # Capacitor প্যাকেজ না থাকলে ইনস্টল করা
           npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
 
-          # capacitor.config না থাকলে তৈরি করা
-          if [ ! -f "capacitor.config.ts" ] && [ ! -f "capacitor.config.json" ]; then
-            npx cap init "MLC" "com.mlc.studio" --web-dir="$WEB_DIR"
-          fi
+          node << 'EOF'
+          const fs = require("fs");
+          const webDir = process.env.WEB_DIR || "dist";
+          const jsonCfgPath = "capacitor.config.json";
+          const tsCfgPath = "capacitor.config.ts";
 
-          # Android প্ল্যাটফর্ম যোগ ও সিঙ্ক করা
+          if (fs.existsSync(jsonCfgPath)) {
+            const cfg = JSON.parse(fs.readFileSync(jsonCfgPath, "utf8"));
+            cfg.appId = cfg.appId || "com.mlc.studio";
+            cfg.appName = cfg.appName || "MLC";
+            cfg.webDir = webDir;
+            fs.writeFileSync(jsonCfgPath, JSON.stringify(cfg, null, 2) + "\n", "utf8");
+          } else if (!fs.existsSync(tsCfgPath)) {
+            const cfg = {
+              appId: "com.mlc.studio",
+              appName: "MLC",
+              webDir
+            };
+            fs.writeFileSync(jsonCfgPath, JSON.stringify(cfg, null, 2) + "\n", "utf8");
+          }
+          EOF
+
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
 
-          # AndroidManifest.xml-এ প্রয়োজনীয় স্টোরেজ ও অডিও পারমিশন যুক্ত করা
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ]; then
-            sed -i 's|<application|<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <application|' "$MANIFEST"
-          fi
+          node << 'EOF'
+          const fs = require("fs");
+          const manifestPath = "android/app/src/main/AndroidManifest.xml";
+          if (fs.existsSync(manifestPath)) {
+            let xml = fs.readFileSync(manifestPath, "utf8");
+            const permissions = [
+              '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />',
+              '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />',
+              '    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />',
+              '    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />',
+              '    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />'
+            ].join("\n");
 
-          # Debug APK কম্পাইল করা
+            if (!xml.includes("android.permission.READ_MEDIA_AUDIO") && xml.includes("<application")) {
+              xml = xml.replace("<application", `${permissions}\n    <application`);
+              fs.writeFileSync(manifestPath, xml, "utf8");
+            }
+          }
+          EOF
+
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload MLC Android APK
         uses: actions/upload-artifact@v4
