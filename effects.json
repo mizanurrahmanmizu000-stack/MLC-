@@ -1,0 +1,193 @@
+{
+  "version": 2,
+  "parametricCatalogVersion": 2,
+  "parametricCategories": [
+    "Trending",
+    "Classic",
+    "Blur",
+    "Glitch",
+    "Light",
+    "Split",
+    "Shake",
+    "Artistic"
+  ],
+  "effects": [
+    {
+      "kind": "reverb",
+      "category": "audio",
+      "name": "Reverb",
+      "description": "Warm room & hall ambience",
+      "defaultIntensity": 0.45,
+      "defaultParam2": 0.48,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Wet / Dry Mix",
+      "param2Label": "Decay Time"
+    },
+    {
+      "kind": "super-reverb",
+      "category": "audio",
+      "name": "Super Reverb",
+      "description": "Massive cavernous slowed tail",
+      "defaultIntensity": 0.72,
+      "defaultParam2": 0.85,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Space Mix",
+      "param2Label": "Hall Size"
+    },
+    {
+      "kind": "echo",
+      "category": "audio",
+      "name": "Echo / Delay",
+      "description": "Rhythmic tape delay repeats",
+      "defaultIntensity": 0.38,
+      "defaultParam2": 0.42,
+      "defaultParam3": 0.45,
+      "intensityLabel": "Echo Mix",
+      "param2Label": "Delay Time",
+      "param3Label": "Feedback"
+    },
+    {
+      "kind": "lofi-warmth",
+      "category": "audio",
+      "name": "Lo-Fi / Vinyl Warmth",
+      "description": "Soft high-cut & subtle crackle",
+      "defaultIntensity": 0.6,
+      "defaultParam2": 0.55,
+      "defaultParam3": 0.4,
+      "intensityLabel": "Tape Warmth",
+      "param2Label": "Vinyl Crackle"
+    },
+    {
+      "kind": "bass-boost",
+      "category": "audio",
+      "name": "Bass Boost",
+      "description": "Deep warm low-end punch",
+      "defaultIntensity": 0.55,
+      "defaultParam2": 0.45,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Bass Boost",
+      "param2Label": "Sub Frequency"
+    },
+    {
+      "kind": "chorus",
+      "category": "audio",
+      "name": "Chorus / Space",
+      "description": "Wide detuned stereo shimmer",
+      "defaultIntensity": 0.5,
+      "defaultParam2": 0.38,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Width Mix",
+      "param2Label": "Mod Speed"
+    },
+    {
+      "kind": "voice-deep",
+      "category": "voice",
+      "name": "Deep / Male Low",
+      "description": "Rich lower vocal timbre",
+      "defaultIntensity": 0.8,
+      "defaultParam2": 0.52,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Depth Blend",
+      "param2Label": "Low Pitch"
+    },
+    {
+      "kind": "voice-bright",
+      "category": "voice",
+      "name": "Bright / High",
+      "description": "Crisp lifted airy vocal tone",
+      "defaultIntensity": 0.75,
+      "defaultParam2": 0.45,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Air & Lift",
+      "param2Label": "Pitch Lift"
+    },
+    {
+      "kind": "voice-chipmunk",
+      "category": "voice",
+      "name": "Chipmunk / Kid",
+      "description": "Playful high-pitched voice shift",
+      "defaultIntensity": 0.85,
+      "defaultParam2": 0.62,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Effect Blend",
+      "param2Label": "High Pitch"
+    },
+    {
+      "kind": "voice-robot",
+      "category": "voice",
+      "name": "Robot / Metallic",
+      "description": "Synth ring-modulator texture",
+      "defaultIntensity": 0.65,
+      "defaultParam2": 0.45,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Robot Mix",
+      "param2Label": "Metallic Tone"
+    },
+    {
+      "kind": "voice-radio",
+      "category": "voice",
+      "name": "Radio / Megaphone",
+      "description": "Vintage broadcast band-pass",
+      "defaultIntensity": 0.78,
+      "defaultParam2": 0.52,
+      "defaultParam3": 0.45,
+      "intensityLabel": "Radio Mix",
+      "param2Label": "Filter Grit"
+    },
+    {
+      "kind": "vis-dust",
+      "category": "visual",
+      "name": "Film Dust",
+      "description": "Floating analog motes & grain",
+      "defaultIntensity": 0.65,
+      "defaultParam2": 0.5,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Dust Density",
+      "param2Label": "Grain Flicker"
+    },
+    {
+      "kind": "vis-rain",
+      "category": "visual",
+      "name": "Visual Rain",
+      "description": "Diagonal late-night rainfall",
+      "defaultIntensity": 0.6,
+      "defaultParam2": 0.5,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Rain Density",
+      "param2Label": "Fall Speed"
+    },
+    {
+      "kind": "vis-vignette",
+      "category": "visual",
+      "name": "Vignette",
+      "description": "Soft cinema edge framing",
+      "defaultIntensity": 0.58,
+      "defaultParam2": 0.5,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Darkness",
+      "param2Label": "Spread"
+    },
+    {
+      "kind": "vis-vhs",
+      "category": "visual",
+      "name": "Subtle Glitch / VHS",
+      "description": "Scanlines & tape tracking drift",
+      "defaultIntensity": 0.55,
+      "defaultParam2": 0.45,
+      "defaultParam3": 0.5,
+      "intensityLabel": "VHS Intensity",
+      "param2Label": "Glitch Speed"
+    },
+    {
+      "kind": "vis-retro",
+      "category": "visual",
+      "name": "Retro Film Tone",
+      "description": "Nostalgic faded amber film wash",
+      "defaultIntensity": 0.58,
+      "defaultParam2": 0.55,
+      "defaultParam3": 0.5,
+      "intensityLabel": "Tone Strength",
+      "param2Label": "Warmth / Fade"
+    }
+  ]
+}

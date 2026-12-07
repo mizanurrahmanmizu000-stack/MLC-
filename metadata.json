@@ -1,0 +1,6 @@
+{
+  "name": "Midnight Tape",
+  "description": "Cozy Lo-Fi & Slowed + Reverb music and visual video creator with real-time tape speed, pitch, convolution reverb, low-pass warmth, ambient layers, and audio/video export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

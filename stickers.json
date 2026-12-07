@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "stickers": [
+    { "glyph": "cassette", "label": "Cassette" },
+    { "glyph": "vinyl", "label": "Vinyl Disc" },
+    { "glyph": "headphones", "label": "Headphones" },
+    { "glyph": "moon", "label": "Night Moon" },
+    { "glyph": "coffee", "label": "Coffee Cup" },
+    { "glyph": "rain", "label": "Rain Cloud" },
+    { "glyph": "sparkle", "label": "Sparkle" },
+    { "glyph": "heart", "label": "Heart" },
+    { "glyph": "music", "label": "Music Note" },
+    { "glyph": "lofi-badge", "label": "Lo-Fi Tag" }
+  ]
+}

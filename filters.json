@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "filters": [
+    {
+      "id": "amber",
+      "label": "Lo-Fi Warm",
+      "desc": "Golden analog glow"
+    },
+    {
+      "id": "indigo",
+      "label": "Cool Night",
+      "desc": "Midnight blue tint"
+    },
+    {
+      "id": "sepia",
+      "label": "Vintage",
+      "desc": "Warm nostalgia tone"
+    },
+    {
+      "id": "faded",
+      "label": "Faded Film",
+      "desc": "Matte lifted shadows"
+    },
+    {
+      "id": "neutral",
+      "label": "Natural",
+      "desc": "Clean ungraded image"
+    }
+  ]
+}

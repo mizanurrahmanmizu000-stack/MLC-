@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "demoLoops": [
+    {
+      "id": "midnight-rhodes",
+      "name": "Midnight Rhodes",
+      "subtitle": "24s · Warm electric keys & brushed pocket",
+      "durationSec": 24
+    },
+    {
+      "id": "rainy-piano",
+      "name": "Rainy Felt Piano",
+      "subtitle": "20s · Sparse late-night upright chords",
+      "durationSec": 20
+    },
+    {
+      "id": "cassette-guitar",
+      "name": "Cassette Guitar",
+      "subtitle": "20s · Mellow chorus chords & tape pulse",
+      "durationSec": 20
+    }
+  ],
+  "soundPresets": [
+    {
+      "id": "dreamy-slowed",
+      "name": "Dreamy Slowed + Reverb",
+      "description": "0.82x tape drag · lush 3.8s hall · soft highs",
+      "sceneId": "balcony",
+      "motionMode": "drift",
+      "warmthGrade": 0.45,
+      "colorTone": "amber",
+      "filmGrain": true,
+      "rainOverlay": false,
+      "fx": {
+        "speed": 0.82,
+        "pitchSemitones": 0,
+        "tapeLink": true,
+        "reverbMix": 0.48,
+        "reverbDecay": 3.8,
+        "lowPassHz": 4200,
+        "vinylVolume": 0.22,
+        "rainVolume": 0.14,
+        "masterVolume": 0.92
+      }
+    },
+    {
+      "id": "late-night-rain",
+      "name": "Late Night Rain",
+      "description": "0.78x slowed · deep 4.5s bloom · steady window rain",
+      "sceneId": "rainy-study",
+      "motionMode": "zoom",
+      "warmthGrade": 0.35,
+      "colorTone": "indigo",
+      "filmGrain": true,
+      "rainOverlay": true,
+      "fx": {
+        "speed": 0.78,
+        "pitchSemitones": 0,
+        "tapeLink": true,
+        "reverbMix": 0.56,
+        "reverbDecay": 4.5,
+        "lowPassHz": 2800,
+        "vinylVolume": 0.18,
+        "rainVolume": 0.58,
+        "masterVolume": 0.92
+      }
+    },
+    {
+      "id": "warm-tape",
+      "name": "Warm Tape",
+      "description": "0.90x cassette warmth · 2.2 kHz roll-off · rich vinyl dust",
+      "sceneId": "warm-tape",
+      "motionMode": "pulse",
+      "warmthGrade": 0.78,
+      "colorTone": "sepia",
+      "filmGrain": true,
+      "rainOverlay": false,
+      "fx": {
+        "speed": 0.9,
+        "pitchSemitones": 0,
+        "tapeLink": true,
+        "reverbMix": 0.26,
+        "reverbDecay": 2.1,
+        "lowPassHz": 2200,
+        "vinylVolume": 0.46,
+        "rainVolume": 0.0,
+        "masterVolume": 0.94
+      }
+    },
+    {
+      "id": "clean-original",
+      "name": "Clean Original",
+      "description": "1.00x bypass · full bandwidth · zero ambience",
+      "sceneId": "balcony",
+      "motionMode": "static",
+      "warmthGrade": 0.1,
+      "colorTone": "neutral",
+      "filmGrain": false,
+      "rainOverlay": false,
+      "fx": {
+        "speed": 1.0,
+        "pitchSemitones": 0,
+        "tapeLink": true,
+        "reverbMix": 0.0,
+        "reverbDecay": 1.8,
+        "lowPassHz": 18000,
+        "vinylVolume": 0.0,
+        "rainVolume": 0.0,
+        "masterVolume": 0.92
+      }
+    }
+  ],
+  "ambienceAssets": [
+    { "id": "vinylVolume", "label": "Vinyl Crackle", "description": "Warm analog surface dust & crackle" },
+    { "id": "rainVolume", "label": "Rain Ambience", "description": "Steady window rainfall texture" }
+  ]
+}
