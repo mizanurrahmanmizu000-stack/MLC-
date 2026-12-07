@@ -29,7 +29,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Auto-fix Root Paths & Vite Config
+      - name: Auto-fix Root Paths, Imports & Vite Config
         run: |
           # অপ্রয়োজনীয় src/main.tsx কনফ্লিক্ট থাকলে সরিয়ে রুটের main.tsx ব্যবহার নিশ্চিত করা
           if [ -f "main.tsx" ] && [ -f "src/main.tsx" ]; then
@@ -41,6 +41,14 @@ jobs:
             sed -i 's|src="/src/main.tsx"|src="./main.tsx"|g' index.html
             sed -i 's|src="./src/main.tsx"|src="./main.tsx"|g' index.html
           fi
+
+          # রুটে থাকা ফাইলগুলোর জন্য ./components/ বা ./src/ পাথগুলো রুটের ./ পাথে ঠিক করা
+          for file in *.ts *.tsx; do
+            if [ -f "$file" ]; then
+              sed -i 's|\./components/|\./|g' "$file"
+              sed -i 's|\./src/|\./|g' "$file"
+            fi
+          done
 
           # vite.config.ts না থাকলে বা পাথ ঠিক রাখতে নিরাপদ কনফিগ নিশ্চিত করা
           if [ ! -f "vite.config.ts" ] && [ ! -f "vite.config.js" ]; then
